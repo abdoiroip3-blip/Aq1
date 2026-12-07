@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واتس Y2K</title>
+<style>
+/* ===== الأساسيات ===== */
+:root{--g:#25D366;--g2:#128C4A;--g3:#075E34;--ink:#1A1A1A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Tahoma,Verdana,"Segoe UI",sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center;background:radial-gradient(circle at 20% 10%,#b6f5cb,transparent 55%),linear-gradient(135deg,#052e1a,#25D366)}
+#app{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;overflow:hidden;background:#fff;box-shadow:0 0 50px #0008}
+@media(min-width:600px){#app{height:min(100%,860px);border-radius:28px;border:4px solid #fff}}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:auto;background:#f1f8f3}
+.screen.on{display:flex;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes pulse{50%{box-shadow:0 0 0 9px #25D36600}}
+button,input{font:inherit}
+h1{font-size:21px;color:var(--g3)}
+label{font-weight:bold;font-size:13px}
+
+/* ===== الشريط العلوي اللامع (Glossy) ===== */
+.bar{position:relative;display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;text-shadow:0 1px 2px #0006;background:linear-gradient(#3be07b,#1fb858 50%,#128C4A);border-bottom:2px solid #0a5c2f;flex-shrink:0;overflow:hidden}
+.bar.dark{background:linear-gradient(#17a352,#0b7a3b 50%,#075E34)}
+.bar::after{content:"";position:absolute;inset:0 0 50%;background:linear-gradient(#fff6,#fff1);pointer-events:none}
+.bar>*{position:relative;z-index:1}
+.bar h2{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== أزرار وأيقونات دائرية ===== */
+.ic{width:38px;height:38px;border-radius:50%;border:2px solid #fff;color:#fff;text-shadow:0 1px 2px #0006;font-size:17px;line-height:1;cursor:pointer;flex-shrink:0;transition:.2s;background:radial-gradient(circle at 35% 25%,#9dfac0,#25D366 55%,#0f8a43);box-shadow:0 2px 5px #0005,inset 0 -2px 3px #0003}
+.ic:hover{box-shadow:0 0 14px #25D366,0 0 4px #fff}
+.ic:active{transform:scale(.92)}
+.btn{display:block;width:100%;padding:13px;border-radius:30px;border:1px solid #0a5c2f;color:#fff;font-weight:bold;font-size:16px;cursor:pointer;text-shadow:0 1px 2px #0007;transition:.2s;background:linear-gradient(#6df59c,#25D366 50%,#139a47 51%,#1cc45a);box-shadow:0 4px 8px #0004,inset 0 1px 0 #fff9}
+.btn:hover{box-shadow:0 0 18px #25D366,0 4px 8px #0004,inset 0 1px 0 #fff9}
+.btn:active{transform:translateY(2px)}
+.btn.blk{background:linear-gradient(#555,#1A1A1A 50%,#000 51%,#222);border-color:#000}
+.av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:bold;flex-shrink:0;border:2px solid #fff;box-shadow:0 2px 6px #0004;background:radial-gradient(circle at 35% 25%,#fff,#25D366 60%,#0b6b34)}
+
+/* ===== البطاقات والحقول (Glass) ===== */
+.card{margin:auto;width:calc(100% - 32px);padding:22px;border-radius:24px;background:#ffffffb8;backdrop-filter:blur(10px);border:1px solid #fff;box-shadow:0 8px 30px #0004,inset 0 1px 0 #fff;display:flex;flex-direction:column;gap:12px}
+input{width:100%;padding:12px 14px;border-radius:14px;border:2px solid #b7e8c8;background:#fff;outline:0;box-shadow:inset 0 2px 4px #0002}
+input:focus{border-color:var(--g);box-shadow:0 0 10px #25D36688}
+input[readonly]{background:#eef3ef;box-shadow:none}
+#s-on{background:linear-gradient(160deg,#fff,#c9f7d9 40%,#25D366 95%)}
+.dot{display:inline-block;width:12px;height:12px;margin-inline-end:6px;border-radius:50%;background:var(--g);animation:pulse 1.6s infinite}
+
+/* ===== قائمة الغرف ===== */
+#list{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.it{display:flex;gap:12px;align-items:center;padding:12px 14px;background:#fff;border-bottom:1px solid #dfeee4;cursor:pointer;transition:.2s}
+.it:hover{background:#eafff1}
+.it .t{flex:1;min-width:0}
+.it b{display:block}
+.it .p{display:block;color:#666;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it small{color:#888;font-size:11px}
+.empty{margin:auto;text-align:center;color:#555;padding:30px;line-height:2.2}
+.fab{position:absolute;bottom:22px;inset-inline-end:18px;width:58px;height:58px;font-size:34px;padding-bottom:4px}
+
+/* ===== المحادثة ===== */
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px;background:#e9efe9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Ctext x='8' y='34' font-size='20' opacity='.13'%3E💬%3C/text%3E%3Ctext x='78' y='64' font-size='18' opacity='.13'%3E📞%3C/text%3E%3Ctext x='30' y='112' font-size='18' opacity='.13'%3E✨%3C/text%3E%3Ctext x='100' y='128' font-size='16' opacity='.13'%3E💚%3C/text%3E%3C/svg%3E")}
+.m{max-width:78%;padding:8px 12px 5px;font-size:15px;line-height:1.5;word-break:break-word;box-shadow:0 1px 3px #0003;animation:fade .3s}
+.m.me{align-self:flex-start;background:linear-gradient(#7af0a3,#25D366);border:1px solid #1aa84f;border-radius:16px 16px 4px 16px}
+.m.you{align-self:flex-end;background:#fff;border:1px solid #d5d5d5;border-radius:16px 16px 16px 4px}
+.m b{display:block;font-size:11px;color:var(--g2)}
+.m small{display:block;font-size:10px;color:#666;text-align:end;margin-top:2px}
+.m.me small{color:#064d27}
+.ib{display:flex;gap:8px;padding:10px;background:linear-gradient(#fff,#dff5e7);border-top:1px solid #b7e8c8;flex-shrink:0}
+.ib input{flex:1;border-radius:24px}
+#net{display:none;padding:5px;text-align:center;font-size:12px;background:#fff3cd;color:#664d03}
+
+/* ===== شاشة المكالمة ===== */
+#call{position:absolute;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:space-around;padding:40px 20px;color:#fff;text-align:center;background:radial-gradient(circle at 50% 25%,#25D366,#075E34 60%,#021a0d)}
+#call.on{display:flex;animation:fade .3s}
+#call .av{animation:pulse 1.6s infinite}
+.vid{display:none;position:absolute;top:16px;inset-inline-start:16px;width:96px;height:132px;border-radius:14px;border:2px solid #fff;background:linear-gradient(#333,#000);font-size:12px;align-items:center;justify-content:center;box-shadow:0 4px 12px #0008}
+#call.video .vid{display:flex}
+.cb{display:flex;gap:20px}
+.cb p{font-size:12px;margin-top:6px}
+.cbtn{width:64px;height:64px;font-size:26px}
+.ic.gray{background:radial-gradient(circle at 35% 25%,#ddd,#888 55%,#444)}
+.ic.red{background:radial-gradient(circle at 35% 25%,#ff9a9a,#e53935 55%,#8e0000)}
+.ic.act{background:#fff;box-shadow:0 0 14px #fff}
+#toast{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);z-index:20;padding:8px 18px;border-radius:20px;background:var(--ink);color:#fff;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+ <!-- 1) شاشة الترحيب -->
+ <section class="screen" id="s-on">
+  <div class="card" style="text-align:center">
+   <div class="av" style="width:96px;height:96px;font-size:48px;margin:0 auto">💬</div>
+   <h1>أهلاً بك في واتس Y2K</h1>
+   <label for="nm">اسم المستخدم</label>
+   <input id="nm" maxlength="20" placeholder="اكتب اسمك هنا..." autocomplete="off">
+   <button class="btn" id="go">متابعة ←</button>
+  </div>
+ </section>
+
+ <!-- 2) الشاشة الرئيسية -->
+ <section class="screen" id="s-main">
+  <header class="bar">
+   <div class="av" id="mav" style="width:44px;height:44px;font-size:20px"></div>
+   <h2 id="mname"></h2>
+   <button class="ic" id="bedit" title="تعديل الاسم">✏️</button>
+   <button class="ic" id="bprof" title="الملف الشخصي">👤</button>
+  </header>
+  <div id="list"></div>
+  <button class="ic fab" id="fab" title="غرفة جديدة">+</button>
+ </section>
+
+ <!-- 3) إنشاء / الانضمام لغرفة -->
+ <section class="screen" id="s-join">
+  <header class="bar"><button class="ic back">➜</button><h2>إنشاء / الانضمام لغرفة</h2></header>
+  <div class="card">
+   <label for="jn">اسم الشخص / اسم الغرفة</label>
+   <input id="jn" maxlength="30" placeholder="مثال: أصدقاء الحارة" autocomplete="off">
+   <label for="jl">رابط الدعوة</label>
+   <input id="jl" dir="ltr" autocomplete="off">
+   <button class="btn" id="jgo">🔗 الانضمام / إنشاء غرفة</button>
+  </div>
+ </section>
+
+ <!-- 4) شاشة المحادثة -->
+ <section class="screen" id="s-chat">
+  <header class="bar dark">
+   <button class="ic back">➜</button>
+   <h2 id="ctitle"></h2>
+   <button class="ic" id="bcopy" title="نسخ الرابط">🔗</button>
+   <button class="ic" id="bvoice" title="مكالمة صوتية">📞</button>
+   <button class="ic" id="bvideo" title="مكالمة فيديو">📹</button>
+  </header>
+  <div id="net">⚠️ لا يوجد اتصال بالخادم العالمي… نعيد المحاولة</div>
+  <div id="msgs"></div>
+  <div class="ib">
+   <input id="mi" maxlength="500" placeholder="اكتب رسالة..." autocomplete="off">
+   <button class="ic" id="send" style="width:46px;height:46px" title="إرسال"><span style="display:inline-block;transform:scaleX(-1)">➤</span></button>
+  </div>
+ </section>
+
+ <!-- 5) الملف الشخصي -->
+ <section class="screen" id="s-prof">
+  <header class="bar"><button class="ic back">➜</button><h2>الملف الشخصي</h2></header>
+  <div class="card" style="text-align:center">
+   <div class="av" id="pav" style="width:120px;height:120px;font-size:56px;margin:0 auto"></div>
+   <input id="pname" maxlength="20" readonly style="text-align:center;font-weight:bold;font-size:18px">
+   <div><i class="dot"></i>متصل الآن</div>
+   <button class="btn" id="pedit">✏️ تعديل الاسم</button>
+   <button class="btn blk" id="plogout">تسجيل الخروج</button>
+  </div>
+ </section>
+
+ <!-- شاشة المكالمة (محاكاة) -->
+ <div id="call">
+  <div class="vid">📷 كاميرتك</div>
+  <div>
+   <div class="av" id="cav" style="width:120px;height:120px;font-size:56px;margin:0 auto 16px"></div>
+   <h1 id="cname" style="color:#fff"></h1>
+   <p id="cst" style="margin-top:8px"></p>
+  </div>
+  <div class="cb">
+   <div><button class="ic cbtn red" id="cend">📵</button><p>إنهاء المكالمة</p></div>
+   <div><button class="ic cbtn gray" id="cmute">🎤</button><p>كتم الصوت</p></div>
+   <div><button class="ic cbtn gray" id="cspk">🔊</button><p>مكبر الصوت</p></div>
+  </div>
+ </div>
+ <div id="toast"></div>
+</div>
+
+<script>
+/* ===== أدوات مساعدة ===== */
+const $=s=>document.querySelector(s),LS=localStorage;
+const BASE=location.protocol.startsWith('http')?location.origin+location.pathname:'https://abdoiroip3-blip.github.io/F-a/'; // رابط الدعوة = عنوان موقعك الفعلي
+const NET='https://ntfy.sh/',TP='y2k-'; // خدمة البث العالمية المجانية (بدون إعداد)
+const get=(k,d)=>{try{return JSON.parse(LS.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>LS.setItem(k,JSON.stringify(v));
+const uid=()=>Math.random().toString(36).slice(2,8);
+const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>(b%36).toString(36)).join(''); // معرّف عشوائي صعب التخمين
+const SID=LS.y2k_cid||(LS.y2k_cid=rid(10)); // معرّف هذا الجهاز لتمييز المُرسِل
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hm=t=>new Date(t).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+const ini=n=>[...(n||'').trim()][0]||'?';
+const rooms=()=>get('y2k_rooms',[]),msgs=id=>get('y2k_m_'+id,[]);
+let user=get('y2k_user',''),cur=null,tm=null,es=null,ts=+LS.y2k_ts;
+if(!ts)LS.y2k_ts=ts=Math.floor(Date.now()/1000); // آخر وقت استلمناه من الخادم (لتفادي إعادة تحميل كل السجل)
+
+/* ===== التنقل والإشعارات ===== */
+const go=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ===== الاسم: يظهر في كل الشاشات ===== */
+function paintUser(){
+  $('#mname').textContent=user;$('#mav').textContent=ini(user);
+  $('#pav').textContent=ini(user);$('#pname').value=user;
+}
+function editing(on){ // وضع تعديل الاسم
+  const i=$('#pname');i.readOnly=!on;
+  $('#pedit').textContent=on?'💾 حفظ الاسم':'✏️ تعديل الاسم';
+  if(on){i.focus();i.select()}
+}
+$('#pedit').onclick=()=>{
+  if($('#pname').readOnly)return editing(true);
+  const v=$('#pname').value.trim();if(!v)return toast('اكتب اسماً أولاً');
+  user=v;put('y2k_user',v);paintUser();editing(false);toast('تم حفظ الاسم ✓');
+};
+$('#pname').onkeydown=e=>e.key==='Enter'&&!$('#pname').readOnly&&$('#pedit').click();
+$('#bedit').onclick=()=>{go('s-prof');editing(true)};
+$('#bprof').onclick=()=>{editing(false);go('s-prof')};
+$('#plogout').onclick=()=>{LS.removeItem('y2k_user');user='';$('#nm').value='';es&&es.close();go('s-on')};
+
+/* ===== الترحيب والدخول ===== */
+function enter(){
+  paintUser();renderList();connect();go('s-main');
+  const h=location.hash.match(/room=([\w-]+)/); // فتح رابط دعوة مباشرة
+  if(h){$('#jn').value='';$('#jl').value=BASE+'#room='+h[1];history.replaceState(null,'',location.pathname+location.search);go('s-join')}
+}
+$('#go').onclick=()=>{
+  const v=$('#nm').value.trim();if(!v)return toast('اكتب اسمك أولاً');
+  user=v;put('y2k_user',v);enter();
+};
+$('#nm').onkeydown=e=>e.key==='Enter'&&$('#go').click();
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{cur=null;renderList();go('s-main')});
+
+/* ===== الغرف ===== */
+function renderList(){
+  const l=rooms().map(r=>({r,m:msgs(r.id).slice(-1)[0]})).sort((a,b)=>(b.m?.t||b.r.t)-(a.m?.t||a.r.t));
+  $('#list').innerHTML=l.length?l.map(({r,m})=>`<div class="it" data-id="${r.id}"><div class="av" style="width:48px;height:48px;font-size:22px">${esc(ini(r.name))}</div><div class="t"><b>${esc(r.name)}</b><span class="p">${m?esc(m.txt):'لا رسائل بعد'}</span></div><small>${hm(m?.t||r.t)}</small></div>`).join('')
+  :'<div class="empty">📭<br>لا توجد غرف بعد<br>اضغط + لإنشاء غرفة أو الانضمام إليها</div>';
+}
+$('#list').onclick=e=>{const i=e.target.closest('.it');if(i)openChat(i.dataset.id)};
+$('#fab').onclick=()=>{$('#jn').value='';$('#jl').value=BASE;go('s-join')};
+function addRoom(id,name){ // إضافة غرفة مع رسالة ترحيب
+  const a=rooms();
+  if(!a.some(r=>r.id===id)){
+    a.push({id,name,t:Date.now()});put('y2k_rooms',a);
+    if(!msgs(id).length)put('y2k_m_'+id,[{t:Date.now(),txt:'مرحباً بك في الغرفة 🎉 شارك الرابط مع أصدقائك',sid:'sys',from:name}]);
+  }
+  return id;
+}
+$('#jgo').onclick=()=>{
+  const name=$('#jn').value.trim()||'غرفة جديدة',m=$('#jl').value.match(/room=([\w-]+)/);
+  const id=m?m[1]:'r'+rid(14); // رابط فيه معرّف = انضمام، وإلا غرفة جديدة
+  if(!rooms().some(r=>r.id===id)){addRoom(id,name);if(m)history(id);connect()}
+  openChat(id);
+};
+
+/* ===== المحادثة ===== */
+function openChat(id){
+  const r=rooms().find(x=>x.id===id);if(!r)return;
+  cur=id;$('#ctitle').textContent=r.name;renderMsgs();go('s-chat');$('#mi').focus();
+}
+function renderMsgs(){
+  const b=$('#msgs');
+  b.innerHTML=msgs(cur).map(m=>{const me=m.sid===SID;
+    return `<div class="m ${me?'me':'you'}">${me?'':`<b>${esc(m.from)}</b>`}${esc(m.txt)}<small>${hm(m.t)} ${me?(m.ok?'✓✓':m.fail?'⚠️':'✓'):''}</small></div>`}).join('');
+  b.scrollTop=b.scrollHeight;
+}
+function send(){
+  const i=$('#mi'),v=i.value.trim();if(!v||!cur)return;
+  const room=cur,m={i:uid()+Date.now().toString(36),t:Date.now(),txt:v,sid:SID,from:user},a=msgs(room);
+  a.push(m);put('y2k_m_'+room,a);i.value='';renderMsgs();
+  fetch(NET+TP+room,{method:'POST',body:JSON.stringify({i:m.i,t:m.t,x:v,s:SID,f:user})}) // إرسال للجميع
+    .then(r=>{if(!r.ok)throw 0;mark(room,m.i,1)})
+    .catch(()=>{mark(room,m.i,0);toast('تعذّر الإرسال، تحقق من الاتصال')});
+}
+$('#send').onclick=send;
+$('#mi').onkeydown=e=>e.key==='Enter'&&send();
+$('#bcopy').onclick=()=>{ // نسخ رابط الدعوة
+  const link=BASE+'#room='+cur;
+  (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).catch(()=>{
+    const t=document.createElement('textarea');t.value=link;document.body.append(t);t.select();document.execCommand('copy');t.remove();
+  }).then(()=>toast('تم نسخ الرابط ✓'));
+};
+
+/* ===== المكالمات (محاكاة) ===== */
+function call(video){
+  const r=rooms().find(x=>x.id===cur);if(!r)return;
+  let s=0;clearInterval(tm);
+  $('#call').classList.toggle('video',video);
+  $('#cname').textContent=r.name;$('#cav').textContent=ini(r.name);$('#cst').textContent='جاري الاتصال...';
+  $('#call').classList.add('on');
+  tm=setInterval(()=>{ // بعد 3 ثوانٍ يبدأ عداد المكالمة
+    s++;if(s<3)return;const t=s-3;
+    $('#cst').textContent=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  },1000);
+}
+$('#bvoice').onclick=()=>call(false);
+$('#bvideo').onclick=()=>call(true);
+$('#cend').onclick=()=>{clearInterval(tm);$('#call').classList.remove('on');$('#cmute').classList.remove('act');$('#cspk').classList.remove('act')};
+['#cmute','#cspk'].forEach(s=>$(s).onclick=e=>e.currentTarget.classList.toggle('act'));
+
+/* ===== الشبكة العالمية: بث مباشر عبر ntfy.sh (الغرفة = قناة، ومعرّفها هو السر) ===== */
+function connect(){ // اتصال واحد يستمع لكل غرف المستخدم
+  es&&es.close();
+  const t=rooms().map(r=>TP+r.id);if(!user||!t.length)return;
+  es=new EventSource(NET+t.join(',')+'/sse?since='+ts);
+  es.onopen=()=>$('#net').style.display='none';
+  es.onmessage=e=>{try{receive(JSON.parse(e.data))}catch(x){}};
+  es.onerror=()=>{$('#net').style.display='block';if(es.readyState===2)setTimeout(connect,5000)};
+}
+function history(id){ // جلب سجلّ الغرفة (آخر 12 ساعة) عند الانضمام
+  fetch(NET+TP+id+'/json?poll=1&since=all').then(r=>r.text()).then(t=>t.split('\n').forEach(l=>{try{receive(JSON.parse(l))}catch(x){}})).catch(()=>{});
+}
+function receive(d){ // استلام رسالة من أي شخص في العالم
+  if(d.event!=='message'||typeof d.topic!=='string'||d.topic.indexOf(TP)!==0)return;
+  if(d.time>ts)LS.y2k_ts=ts=d.time;
+  let p;try{p=JSON.parse(d.message)}catch(x){return}
+  if(!p||typeof p.i!=='string'||typeof p.x!=='string')return;
+  const id=d.topic.slice(TP.length),a=msgs(id),k=a.findIndex(m=>m.i===p.i);
+  if(k>=0){if(a[k].ok)return;a[k].ok=1;a[k].fail=false} // رسالتي وصلت
+  else a.push({i:p.i.slice(0,24),t:Math.min(+p.t||d.time*1000,Date.now()+6e4),txt:p.x.slice(0,500),sid:String(p.s).slice(0,24),from:String(p.f||'؟').slice(0,20),ok:1});
+  a.sort((x,y)=>x.t-y.t);put('y2k_m_'+id,a.slice(-300));
+  if(id===cur)renderMsgs();
+  if($('#s-main').classList.contains('on'))renderList();
+}
+function mark(room,id,ok){ // ✓ قيد الإرسال، ✓✓ وصلت للخادم، ⚠️ فشلت
+  const a=msgs(room),m=a.find(x=>x.i===id);if(!m)return;
+  m.ok=ok;m.fail=!ok;put('y2k_m_'+room,a);if(room===cur)renderMsgs();
+}
+
+/* ===== مزامنة الرسائل بين نوافذ نفس المتصفح ===== */
+addEventListener('storage',e=>{
+  if(!user)return;renderList();
+  if(cur&&e.key==='y2k_m_'+cur)renderMsgs();
+});
+
+/* ===== البداية ===== */
+user?enter():go('s-on');
+</script>
+</body>
+</html>
